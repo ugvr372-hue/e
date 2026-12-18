@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "colordrop",
+  "version": "1.0.0",
+  "name": "Color Drop",
+  "description": "Get on the right color before the chunk disappears.",
+  "environment": "*",
+  "entrypoints": { "main": ["colordrop.ColorDrop"] },
+  "depends": { "fabricloader": ">=0.19.5", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}
