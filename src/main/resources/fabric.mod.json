@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "letterblock",
+  "version": "1.0.0",
+  "name": "Letter Block",
+  "environment": "*",
+  "entrypoints": { "main": ["letterblock.LetterBlock"] },
+  "depends": { "minecraft": "26.3", "fabricloader": "*", "fabric-api": "*" }
+}
