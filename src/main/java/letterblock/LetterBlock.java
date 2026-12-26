@@ -20,7 +20,6 @@ public class LetterBlock implements ModInitializer {
     private static final int INTERVAL = 20 * 60;
     private static final int TIME_LIMIT = 20 * 10;
     private static final float DAMAGE = 10.0f; // 5 hearts
-    // Only letters with reasonably findable blocks
     private static final String LETTERS = "ABCDGLMNOPRSTW";
 
     private final Random random = new Random();
@@ -40,7 +39,6 @@ public class LetterBlock implements ModInitializer {
         if (server.getPlayerList().getPlayers().isEmpty()) return;
         ticks++;
 
-        // A new letter every 60 seconds
         if (ticks >= INTERVAL) {
             ticks = 0;
             letter = LETTERS.charAt(random.nextInt(LETTERS.length()));
@@ -52,22 +50,20 @@ public class LetterBlock implements ModInitializer {
 
         if (letter == 0) return;
 
-        // Countdown above the hotbar
         if (ticks < TIME_LIMIT) {
             if (ticks % 20 == 0) {
                 int left = (TIME_LIMIT - ticks) / 20;
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                    p.displayClientMessage(Component.literal("Letter " + letter + " - " + left + "s")
-                            .withStyle(left <= 3 ? ChatFormatting.RED : ChatFormatting.WHITE), true);
+                    p.sendOverlayMessage(Component.literal("Letter " + letter + " - " + left + "s")
+                            .withStyle(left <= 3 ? ChatFormatting.RED : ChatFormatting.WHITE));
                 }
             }
             return;
         }
 
-        // Time's up
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.isSpectator() || !p.isAlive()) continue;
-            BlockState state = p.serverLevel().getBlockState(p.getOnPos());
+            BlockState state = p.level().getBlockState(p.getOnPos());
             String name = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
             boolean passed = !state.isAir() && Character.toUpperCase(name.charAt(0)) == letter;
             String standing = state.isAir() ? "nothing" : state.getBlock().getName().getString();
@@ -75,7 +71,7 @@ public class LetterBlock implements ModInitializer {
             title(p, Component.literal(passed ? "SAFE!" : "FAILED!")
                             .withStyle(passed ? ChatFormatting.GREEN : ChatFormatting.RED),
                     Component.literal("You were on: " + standing));
-            if (!passed) p.hurt(p.damageSources().generic(), DAMAGE);
+            if (!passed) p.hurtServer(p.level(), p.damageSources().generic(), DAMAGE);
         }
         letter = 0;
     }
